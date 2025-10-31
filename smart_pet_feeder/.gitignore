@@ -1,0 +1,22 @@
+_# Build files
+*.bin
+*.elf
+*.hex
+*.lst
+*.map
+*.o
+*.obj
+*.sym
+
+# IDE files
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Credentials
+credentials.h
+secrets.h
+config.json

@@ -1,0 +1,63 @@
+_<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Pet Feeder Control</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Smart Pet Feeder Control</h1>
+
+        <section class="monitoring">
+            <h2>Monitoramento em Tempo Real</h2>
+            <div class="data-grid">
+                <div class="data-item">
+                    <p>Peso Restante (g):</p>
+                    <span id="weight-data">--</span>
+                </div>
+                <div class="data-item">
+                    <p>Temperatura (°C):</p>
+                    <span id="temp-data">--</span>
+                </div>
+                <div class="data-item">
+                    <p>Umidade (%):</p>
+                    <span id="humidity-data">--</span>
+                </div>
+                <div class="data-item">
+                    <p>Hora Atual:</p>
+                    <span id="time-data">--</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="control">
+            <h2>Controle e Agendamento</h2>
+            <button id="manual-dispense">Dispensar Porção Manualmente (50g)</button>
+            
+            <h3>Agendamentos de Alimentação</h3>
+            <table id="schedule-table">
+                <thead>
+                    <tr>
+                        <th>Hora</th>
+                        <th>Porção (g)</th>
+                        <th>Status</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Linhas de agendamento serão adicionadas pelo JavaScript -->
+                </tbody>
+            </table>
+            
+            <form id="add-schedule-form">
+                <input type="time" id="new-time" required>
+                <input type="number" id="new-portion" placeholder="Porção (g)" min="10" max="200" required>
+                <button type="submit">Adicionar Agendamento</button>
+            </form>
+        </section>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
