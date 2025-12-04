@@ -2,10 +2,9 @@
 #include <WebServer.h>
 
 // Configurações de Rede
-const char* ssid = "SUA_REDE_WIFI";
-const char* password = "SUA_SENHA_WIFI";
+const char* ssid = "LUDMILA";
+const char* password = "991339151";
 
-// Configurações do Web Server
 WebServer server(80);
 
 // --- Funções ---
@@ -18,7 +17,6 @@ void setup() {
   Serial.begin(115200);
   setupWiFi();
 
-  // Configuração das rotas do Web Server
   server.on("/", handleRoot);
   server.on("/dispense", HTTP_POST, handleDispense);
   server.on("/data", handleSensorData);
@@ -58,7 +56,6 @@ void dispenseFood(int grams) {
 void handleRoot() {
   // HTML Básico (Placeholder)
   String html = "<html><body><h1>Smart Pet Feeder - Protótipo Web</h1>";
-  html += "<p>Conexão OK. Implemente a interface web e a lógica dos sensores.</p>";
   html += "<form method='POST' action='/dispense'><button type='submit'>Dispensar Manualmente (50g)</button></form>";
   html += "<p>Acesse /data para ver o JSON de sensores.</p>";
   html += "</body></html>";
@@ -69,11 +66,10 @@ void handleDispense() {
   // Lógica para dispensa manual
   dispenseFood(50); 
   server.sendHeader("Location", "/");
-  server.send(303); // Redireciona para a página principal
+  server.send(303);
 }
 
 void handleSensorData() {
-  // JSON de Sensores
   String json = "{";
   json += "\"weight\": 0.0,";
   json += "\"temperature\": 0.0,";
