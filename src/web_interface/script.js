@@ -1,4 +1,4 @@
-_document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
     const weightData = document.getElementById('weight-data');
     const tempData = document.getElementById('temp-data');
     const humidityData = document.getElementById('humidity-data');
@@ -7,99 +7,84 @@ _document.addEventListener('DOMContentLoaded', () => {
     const scheduleTableBody = document.querySelector('#schedule-table tbody');
     const addScheduleForm = document.getElementById('add-schedule-form');
 
-    // Estado inicial de agendamentos
-    let schedules = [
-        { id: 1, time: "08:00", portion: 50, enabled: true },
-        { id: 2, time: "12:30", portion: 40, enabled: true },
-        { id: 3, time: "18:00", portion: 60, enabled: true }
-    ];
-
-    // Função para buscar dados do ESP32 (simulado)
     async function fetchSensorData() {
         try {
-            // Simulação de dados
-            const data = {
-                weight: (Math.random() * 1000 + 500).toFixed(2), // 500g a 1500g
-                temperature: (Math.random() * 5 + 25).toFixed(1), // 25C a 30C
-                humidity: (Math.random() * 10 + 60).toFixed(1), // 60% a 70%
-                time: new Date().toLocaleTimeString('pt-BR')
-            };
-
-            weightData.textContent = data.weight;
-            tempData.textContent = data.temperature;
-            humidityData.textContent = data.humidity;
-            timeData.textContent = data.time;
-
-        } catch (error) {
-            console.error("Erro ao buscar dados do sensor:", error);
-            weightData.textContent = "Erro";
-        }
+            const response = await fetch('/data');
+            if(response.ok) {
+                const data = await response.json();
+                tempData.textContent = data.temperature;
+                humidityData.textContent = data.humidity;
+                timeData.textContent = data.time; 
+                weightData.textContent = "500.00"; // Simulado
+            }
+        } catch (error) { console.error(error); }
     }
 
-    // Função para enviar comando de dispensa
-    async function sendDispenseCommand(portion) {
+    async function loadSchedules() {
         try {
-            console.log(`Comando de dispensa de ${portion}g enviado.`);
-            alert(`Dispensa de ${portion}g solicitada!`);
-        } catch (error) {
-            console.error("Erro ao enviar comando de dispensa:", error);
-            alert("Erro ao solicitar dispensa.");
-        }
+            const response = await fetch('/get-schedules');
+            const schedules = await response.json();
+            renderSchedule(schedules);
+        } catch (error) { console.error(error); }
     }
 
-    // Função para renderizar a tabela de agendamentos
-    function renderSchedule() {
+    function renderSchedule(schedules) {
         scheduleTableBody.innerHTML = '';
-        schedules.forEach(schedule => {
+        schedules.forEach((schedule, index) => {
             const row = scheduleTableBody.insertRow();
-            
-            row.insertCell().textContent = schedule.time;
-            row.insertCell().textContent = schedule.portion;
-            
+            const horaF = ('0' + schedule.h).slice(-2);
+            const minF = ('0' + schedule.m).slice(-2);
+            row.insertCell().textContent = `${horaF}:${minF}`;
+            row.insertCell().textContent = schedule.p;
             const statusCell = row.insertCell();
-            statusCell.textContent = schedule.enabled ? 'Ativo' : 'Inativo';
-            statusCell.className = schedule.enabled ? 'status-active' : 'status-inactive';
-
+            statusCell.textContent = 'Ativo';
+            statusCell.className = 'status-active';
             const actionCell = row.insertCell();
             const deleteBtn = document.createElement('button');
             deleteBtn.textContent = 'Excluir';
             deleteBtn.className = 'delete-btn';
-            deleteBtn.onclick = () => deleteSchedule(schedule.id);
+            deleteBtn.onclick = () => deleteSchedule(index);
             actionCell.appendChild(deleteBtn);
         });
     }
 
-    // Função para adicionar agendamento
     addScheduleForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const time = document.getElementById('new-time').value;
-        const portion = parseInt(document.getElementById('new-portion').value);
-
+        const portion = document.getElementById('new-portion').value;
         if (time && portion) {
-            const newId = schedules.length ? Math.max(...schedules.map(s => s.id)) + 1 : 1;
-            schedules.push({ id: newId, time: time, portion: portion, enabled: true });
-            renderSchedule();
-            addScheduleForm.reset();
-            //! enviar o agendamento pro esp
-            console.log("Novo agendamento adicionado:", time, portion);
+            fetch('/add-schedule', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ time: time, portion: portion })
+            }).then(r => {
+                if(r.ok) { 
+                    loadSchedules(); 
+                    addScheduleForm.reset();
+                    alert("Agendamento salvo!");
+                } else alert("Erro!");
+            });
         }
     });
 
-    // Função para excluir agendamento
-    function deleteSchedule(id) {
-        schedules = schedules.filter(s => s.id !== id);
-        renderSchedule();
-        //! enviar comando de exclusão para o ESP32
-        console.log("Agendamento excluído:", id);
+    function deleteSchedule(index) {
+        if(!confirm("Excluir?")) return;
+        fetch('/del-schedule', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ index: index })
+        }).then(() => loadSchedules());
     }
 
-    // Evento para dispensa manual
     manualDispenseBtn.addEventListener('click', () => {
-        sendDispenseCommand(50);
+        if(!confirm("Dispensar 50g agora?")) return;
+        fetch('/dispense', {
+            method: 'POST',
+            body: JSON.stringify({ portion: 50 })
+        }).then(() => alert("Comando enviado!"));
     });
 
-    // Inicialização
     fetchSensorData();
-    setInterval(fetchSensorData, 5000);
-    renderSchedule();
+    loadSchedules();
+    setInterval(fetchSensorData, 1000); 
 });

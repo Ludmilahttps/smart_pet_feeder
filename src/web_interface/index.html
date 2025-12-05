@@ -1,9 +1,9 @@
-_<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Pet Feeder Control</title>
+    <title>Smart Pet Feeder</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,8 +14,8 @@ _<!DOCTYPE html>
             <h2>Monitoramento em Tempo Real</h2>
             <div class="data-grid">
                 <div class="data-item">
-                    <p>Peso Restante (g):</p>
-                    <span id="weight-data">--</span>
+                    <p>Hora Atual:</p>
+                    <span id="time-data">--:--</span>
                 </div>
                 <div class="data-item">
                     <p>Temperatura (°C):</p>
@@ -26,8 +26,8 @@ _<!DOCTYPE html>
                     <span id="humidity-data">--</span>
                 </div>
                 <div class="data-item">
-                    <p>Hora Atual:</p>
-                    <span id="time-data">--</span>
+                    <p>Peso Restante (g):</p>
+                    <span id="weight-data">--</span>
                 </div>
             </div>
         </section>
@@ -46,9 +46,7 @@ _<!DOCTYPE html>
                         <th>Ação</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <!-- Linhas de agendamento serão adicionadas pelo JavaScript -->
-                </tbody>
+                <tbody></tbody>
             </table>
             
             <form id="add-schedule-form">
